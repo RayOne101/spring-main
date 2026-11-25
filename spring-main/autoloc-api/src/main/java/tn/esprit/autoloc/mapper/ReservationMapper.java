@@ -7,13 +7,18 @@ import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.dto.ReservationDTO;
+import tn.esprit.autoloc.dto.ReservationResponseDTO;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(componentModel = "spring", uses = {ClientMapper.class, VehiculeMapper.class, ContratMapper.class}, unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface ReservationMapper {
 
     @Mapping(target = "clientId", source = "client.idClient")
     @Mapping(target = "vehiculeId", source = "vehicule.idVehicule")
     ReservationDTO toDto(Reservation reservation);
+
+    @Mapping(target = "clientId", source = "client.idClient")
+    @Mapping(target = "vehiculeId", source = "vehicule.idVehicule")
+    ReservationResponseDTO toResponseDto(Reservation reservation);
 
     @Mapping(target = "client", ignore = true)
     @Mapping(target = "vehicule", ignore = true)
@@ -26,3 +31,4 @@ public interface ReservationMapper {
         return reservation;
     }
 }
+

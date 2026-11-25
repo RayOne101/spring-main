@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.dto.ContratDTO;
@@ -10,6 +11,9 @@ import tn.esprit.autoloc.mapper.ContratMapper;
 import tn.esprit.autoloc.repository.IContratRepository;
 import tn.esprit.autoloc.repository.IReservationRepository;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -55,6 +59,44 @@ public class ContratServiceImpl implements IContratService {
         contratRepository.deleteById(id);
     }
 
+    @Override
+    @Transactional
+    public ContratDTO affecterContratAReservation(LocalDate dateSignature, LocalDate dateDebut, LocalDate dateFin) {
+        if (dateSignature == null) {
+            throw new IllegalArgumentException("La date de signature est obligatoire");
+        }
+        if (dateDebut == null || dateFin == null) {
+            throw new IllegalArgumentException("Les dates de debut et de fin sont obligatoires");
+        }
+        if (dateFin.isBefore(dateDebut)) {
+            throw new IllegalArgumentException("La date de fin doit etre posterieure ou egale a la date de debut");
+        }
+
+        Reservation reservation = reservationRepository.findFirstByDateDebutAndDateFinAndContratIsNull(dateDebut, dateFin)
+                .or(() -> reservationRepository.findFirstByDateDebutAndDateFin(dateDebut, dateFin))
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Reservation introuvable pour la periode du " + dateDebut + " au " + dateFin));
+
+        Contrat contrat = reservation.getContrat();
+        if (contrat == null) {
+            contrat = new Contrat();
+            contrat.setValide(true);
+            long days = ChronoUnit.DAYS.between(dateDebut, dateFin);
+            if (days <= 0) {
+                days = 1;
+            }
+            BigDecimal dailyRate = (reservation.getVehicule() != null && reservation.getVehicule().getTarifJournalier() != null)
+                    ? reservation.getVehicule().getTarifJournalier()
+                    : BigDecimal.valueOf(50);
+            contrat.setMontantTotal(dailyRate.multiply(BigDecimal.valueOf(days)));
+            contrat.setReservation(reservation);
+        }
+        contrat.setDateSignature(dateSignature);
+        Contrat saved = contratRepository.save(contrat);
+        reservation.setContrat(saved);
+        return contratMapper.toDto(saved);
+    }
+
     private Contrat getEntity(Long id) {
         return contratRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Contrat", id));
@@ -77,3 +119,4 @@ public class ContratServiceImpl implements IContratService {
         }
     }
 }
+

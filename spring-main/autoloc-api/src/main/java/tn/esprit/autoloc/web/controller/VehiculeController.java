@@ -55,4 +55,31 @@ public class VehiculeController {
     @ApiResponses({@ApiResponse(responseCode = "204", description = "Véhicule supprimé"),
             @ApiResponse(responseCode = "404", description = "Véhicule introuvable")})
     public void deleteById(@PathVariable Long id) { vehiculeService.deleteById(id); }
+
+    @PutMapping("/{idVehicule}/equipements/{idEquipement}")
+    @Operation(summary = "Affecter un équipement à un véhicule")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Équipement affecté au véhicule avec succès"),
+            @ApiResponse(responseCode = "400", description = "Données invalides"),
+            @ApiResponse(responseCode = "404", description = "Véhicule ou équipement introuvable")
+    })
+    public VehiculeDTO affecterVehiculeAEquipement(
+            @PathVariable Long idVehicule,
+            @PathVariable Long idEquipement) {
+        return vehiculeService.affecterVehiculeAEquipement(idVehicule, idEquipement);
+    }
+
+    @PutMapping("/affecter-maintenance")
+    @Operation(summary = "Affecter une maintenance à un véhicule par immatriculation")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Maintenance affectée au véhicule avec succès"),
+            @ApiResponse(responseCode = "400", description = "Données invalides"),
+            @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
+    })
+    public VehiculeDTO affecterMaintenanceAvehicule(
+            @RequestParam String description,
+            @RequestParam String immatriculation) {
+        return vehiculeService.affecterMaintenanceAvehicule(description, immatriculation);
+    }
 }
+

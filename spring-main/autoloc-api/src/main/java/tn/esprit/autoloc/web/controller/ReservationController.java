@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.dto.ReservationDTO;
+import tn.esprit.autoloc.dto.ReservationResponseDTO;
+import tn.esprit.autoloc.dto.ReservationWithContratRequestDTO;
 import tn.esprit.autoloc.service.IReservationService;
 
 import java.util.List;
@@ -55,4 +57,32 @@ public class ReservationController {
     @ApiResponses({@ApiResponse(responseCode = "204", description = "Réservation supprimée"),
             @ApiResponse(responseCode = "404", description = "Réservation introuvable")})
     public void deleteById(@PathVariable Long id) { reservationService.deleteById(id); }
+
+    @PutMapping("/{idReservation}/affecter-client")
+    @Operation(summary = "Affecter une réservation à un client par nom et prénom")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Réservation affectée au client avec succès"),
+            @ApiResponse(responseCode = "400", description = "Données invalides"),
+            @ApiResponse(responseCode = "404", description = "Réservation ou client introuvable")
+    })
+    public ReservationResponseDTO affecterReservationAClient(
+            @PathVariable Long idReservation,
+            @RequestParam String nom,
+            @RequestParam String prenom) {
+        return reservationService.affecterReservationAClient(idReservation, nom, prenom);
+    }
+
+    @PostMapping("/avec-contrat")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Créer une réservation et son contrat associé")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Réservation et contrat créés avec succès"),
+            @ApiResponse(responseCode = "400", description = "Données invalides"),
+            @ApiResponse(responseCode = "404", description = "Client ou véhicule introuvable")
+    })
+    public ReservationResponseDTO creerReservationEtContratAssocie(
+            @Valid @RequestBody ReservationWithContratRequestDTO requestDTO) {
+        return reservationService.creerReservationEtContratAssocie(requestDTO);
+    }
 }
+

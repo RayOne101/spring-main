@@ -10,4 +10,8 @@ public interface IVehiculeService {
     List<VehiculeDTO> findAll();
     VehiculeDTO update(Long id, VehiculeDTO vehicule);
     void deleteById(Long id);
+
+    VehiculeDTO affecterVehiculeAEquipement(Long idVehicule, Long idEquipement);
+    VehiculeDTO affecterMaintenanceAvehicule(String description, String immatriculation);
 }
+
