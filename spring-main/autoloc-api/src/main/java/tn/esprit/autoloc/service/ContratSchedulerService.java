@@ -1,30 +1,33 @@
 package tn.esprit.autoloc.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.repository.IContratRepository;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
+@RequiredArgsConstructor
+@Slf4j
 public class ContratSchedulerService {
 
-    @Autowired
-    private IContratRepository contratRepository;
+    private final IContratRepository contratRepository;
 
+    // Tous les jours a 7h du matin
     @Scheduled(cron = "0 0 7 * * *")
     public void verifierContratsEcheance() {
-        LocalDate aujourdHui = LocalDate.now();
-        LocalDate dans48h = aujourdHui.plusDays(2);
+        LocalDate dans48h = LocalDateTime.now().plusHours(48).toLocalDate();
+        List<Contrat> contrats = contratRepository.findContratsArrivantEcheance(dans48h);
 
-        for (Contrat contrat : contratRepository.findAll()) {
-            LocalDate dateFin = contrat.getReservation().getDateFin();
-
-            if (contrat.isValide() && !dateFin.isBefore(aujourdHui) && !dateFin.isAfter(dans48h)) {
-                System.out.println("Contrat #" + contrat.getIdContrat() + " expire le " + dateFin);
-            }
+        for (Contrat contrat : contrats) {
+            log.info("Contrat #" + contrat.getIdContrat() + " expire le "
+                    + contrat.getReservation().getDateFin());
         }
+        log.info(contrats.size() + " contrat(s) arrivent a echeance sous 48 heures");
     }
 }

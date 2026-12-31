@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Reservation;
@@ -13,14 +14,14 @@ import tn.esprit.autoloc.repository.IVehiculeRepository;
 import java.time.LocalDate;
 
 @Service
+@RequiredArgsConstructor
+@Slf4j
 public class VehiculeSchedulerService {
 
-    @Autowired
-    private IReservationRepository reservationRepository;
+    private final IReservationRepository reservationRepository;
+    private final IVehiculeRepository vehiculeRepository;
 
-    @Autowired
-    private IVehiculeRepository vehiculeRepository;
-
+    // Tous les jours a 1h du matin
     @Scheduled(cron = "0 0 1 * * *")
     public void libererVehicules() {
         LocalDate aujourdHui = LocalDate.now();
@@ -35,6 +36,9 @@ public class VehiculeSchedulerService {
                 Vehicule vehicule = reservation.getVehicule();
                 vehicule.setStatut(StatutVehicule.DISPONIBLE);
                 vehiculeRepository.save(vehicule);
+
+                log.info("Reservation #" + reservation.getIdReservation()
+                        + " terminee, vehicule " + vehicule.getImmatriculation() + " remis DISPONIBLE");
             }
         }
     }
